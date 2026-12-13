@@ -1,0 +1,17 @@
+[package]
+name = "velamen-product"
+description = "I/O-free product layout shared by the Velamen packer and runtime."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+velamen-format.workspace = true
+velamen-pe.workspace = true
+
+[dev-dependencies]
+velamen-testkit.workspace = true
+
+[lints]
+workspace = true

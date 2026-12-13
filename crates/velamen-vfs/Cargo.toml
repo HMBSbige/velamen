@@ -1,0 +1,18 @@
+[package]
+name = "velamen-vfs"
+description = "Velamen read-only file view rules: path verdicts, directory merging and file object state."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+velamen-format.workspace = true
+velamen-path.workspace = true
+velamen-status.workspace = true
+
+[dev-dependencies]
+velamen-testkit.workspace = true
+
+[lints]
+workspace = true

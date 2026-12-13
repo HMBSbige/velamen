@@ -1,0 +1,10 @@
+[package]
+name = "velamen-status"
+description = "Win32 error codes and NTSTATUS values, as the rule crates decide them and the runtime reports them."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

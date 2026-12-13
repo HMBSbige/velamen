@@ -1,0 +1,10 @@
+LIBRARY plugin
+EXPORTS
+    plugin_version          @1
+    plugin_sum              @2
+    plugin_next_core_id     @3
+    plugin_tls_test         @4
+    plugin_ordinal_only     @5 NONAME
+    plugin_tls_roundtrip    @6
+    plugin_exception_test   @7
+    plugin_load_string      @8

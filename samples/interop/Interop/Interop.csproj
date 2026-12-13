@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Velamen.Samples.Interop</RootNamespace>
+    <!-- Not a global property, which would reach Bridge.vcxproj: C++/CLI projects cannot be
+         self-contained (NETSDK1121), the app can. -->
+    <SelfContained>$(InteropSelfContained)</SelfContained>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Probe\Probe.csproj" />
+    <ProjectReference Include="..\Bridge\Bridge.vcxproj" />
+  </ItemGroup>
+  <!-- A mixed-mode assembly loads only from a file, never from a single-file bundle. -->
+  <Target Name="KeepMixedModeOutOfBundle" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Condition="'%(Filename)%(Extension)' == 'Bridge.dll' or '%(Filename)%(Extension)' == 'Ijwhost.dll'">
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+</Project>

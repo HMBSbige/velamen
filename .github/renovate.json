@@ -1,0 +1,35 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "assignees": [
+    "HMBSbige"
+  ],
+  "extends": [
+    "config:recommended",
+    ":configMigration",
+    ":semanticCommits",
+    ":automergeBranch",
+    ":automergeDigest",
+    ":automergeMinor",
+    ":maintainLockFilesMonthly"
+  ],
+  "schedule": [
+    "* 0-3 8-14 * 3"
+  ],
+  "labels": [
+    "Automatic"
+  ],
+  "packageRules": [
+    {
+      "description": "Cargo treats a minor release of a 0.x crate as breaking, so it waits for review like a major one.",
+      "matchIsBreaking": true,
+      "automerge": false
+    },
+    {
+      "description": "CI does not build the samples, so their updates wait for a local run of the tests that use them.",
+      "matchFileNames": [
+        "samples/**"
+      ],
+      "automerge": false
+    }
+  ]
+}

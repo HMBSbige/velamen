@@ -1,0 +1,6 @@
+LIBRARY plugin_core
+EXPORTS
+    core_add            @1
+    core_ordinal_value  @2 NONAME
+    core_next_id        @3
+    core_raise_seh      @4

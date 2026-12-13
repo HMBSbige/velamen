@@ -1,0 +1,58 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "xtask"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+anyhow = "1"
+blake3 = "1.8.7"
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+roxmltree = "0.21"
+sha2 = { version = "0.11", default-features = false }
+toml = { version = "1", default-features = false, features = ["parse", "serde", "std"] }
+velamen-bootstrap = { path = "crates/velamen-bootstrap" }
+velamen-format = { path = "crates/velamen-format" }
+velamen-host = { path = "crates/velamen-host" }
+velamen-modules = { path = "crates/velamen-modules" }
+velamen-pack = { path = "crates/velamen-pack" }
+velamen-path = { path = "crates/velamen-path" }
+velamen-pe = { path = "crates/velamen-pe" }
+velamen-product = { path = "crates/velamen-product" }
+velamen-status = { path = "crates/velamen-status" }
+velamen-testkit = { path = "crates/velamen-testkit" }
+velamen-vfs = { path = "crates/velamen-vfs" }
+windows-sys = "0.101"
+
+[workspace.lints.rust]
+missing_debug_implementations = "warn"
+missing_docs = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+unreachable_pub = "warn"
+unused_qualifications = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+dbg_macro = "warn"
+expect_used = "warn"
+indexing_slicing = "warn"
+multiple_unsafe_ops_per_block = "warn"
+panic = "warn"
+todo = "warn"
+undocumented_unsafe_blocks = "warn"
+unimplemented = "warn"
+unnecessary_safety_comment = "warn"
+unwrap_used = "warn"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

@@ -1,0 +1,252 @@
+{
+  "sample": "driver",
+  "runtime": ".NET 10.0.15",
+  "architecture": "X64",
+  "ansi_code_page": 936,
+  "initial_events": [],
+  "modules": {
+    "events_before_plugin": [],
+    "data_files": {
+      "datafile": {
+        "rcdata": "velamen-plugin-resource",
+        "string": "Velamen 测试插件",
+        "loaded": true,
+        "visible_to_get_module_handle": false,
+        "freed": true,
+        "events": []
+      },
+      "datafile_exclusive": {
+        "rcdata": "velamen-plugin-resource",
+        "string": "Velamen 测试插件",
+        "loaded": true,
+        "visible_to_get_module_handle": false,
+        "freed": true,
+        "events": []
+      },
+      "image_resource": {
+        "rcdata": "velamen-plugin-resource",
+        "string": "Velamen 测试插件",
+        "loaded": true,
+        "visible_to_get_module_handle": false,
+        "freed": true,
+        "events": []
+      },
+      "image_resource_datafile": {
+        "rcdata": "velamen-plugin-resource",
+        "string": "Velamen 测试插件",
+        "loaded": true,
+        "visible_to_get_module_handle": false,
+        "freed": true,
+        "events": []
+      }
+    },
+    "load": {
+      "loaded": true,
+      "error": 0,
+      "events": [
+        "plugin_core:construct",
+        "plugin_core:attach",
+        "plugin:construct",
+        "plugin:attach"
+      ]
+    },
+    "identity": {
+      "handle_by_name": true,
+      "handle_by_upper_case_name": true,
+      "handle_by_name_without_extension": true,
+      "handle_by_full_path": true,
+      "core_loaded": true,
+      "plugin_file": "plugin.dll",
+      "core_file": "plugin_core.dll"
+    },
+    "exports": {
+      "version_by_name": 65536,
+      "version_name_and_ordinal_agree": true,
+      "sum_2_3": 5,
+      "plugin_ordinal_only": 49374,
+      "plugin_ordinal_only_by_name": {
+        "found": false,
+        "error": 127
+      },
+      "core_ordinal_only": 49374,
+      "missing_name": {
+        "found": false,
+        "error": 127
+      },
+      "missing_ordinal": {
+        "found": false,
+        "error": 182
+      },
+      "shared_core_ids": [
+        1,
+        2,
+        3
+      ]
+    },
+    "resources": {
+      "rcdata": "velamen-plugin-resource",
+      "string": "Velamen 测试插件",
+      "string_loaded_by_plugin": "Velamen 测试插件"
+    },
+    "tls": {
+      "threads_passed": 8,
+      "threads_started": 8,
+      "main_thread_initial": 7,
+      "main_thread_stored": 42,
+      "early_thread_initial": 7
+    },
+    "exceptions": {
+      "cpp_thrown_in_core_caught_in_plugin": true,
+      "cpp_unwinds_through_core": true,
+      "seh_raised_in_core_caught_in_plugin": true
+    },
+    "events_after_calls": [],
+    "lifetime": {
+      "second_load_same_handle": true,
+      "events_after_second_load": [],
+      "first_free": true,
+      "loaded_after_first_free": true,
+      "events_after_first_free": [],
+      "second_free": true,
+      "loaded_after_second_free": false,
+      "core_loaded_after_second_free": false,
+      "events_after_second_free": [
+        "plugin:detach",
+        "plugin:destruct",
+        "plugin_core:detach",
+        "plugin_core:destruct"
+      ],
+      "reloaded": true,
+      "events_after_reload": [
+        "plugin_core:construct",
+        "plugin_core:attach",
+        "plugin:construct",
+        "plugin:attach"
+      ],
+      "core_id_after_reload": 1,
+      "final_free": true,
+      "events_after_final_free": [
+        "plugin:detach",
+        "plugin:destruct",
+        "plugin_core:detach",
+        "plugin_core:destruct"
+      ]
+    },
+    "search": {
+      "no_extension": {
+        "loaded": true,
+        "file": "plugin_core.DLL",
+        "events": [
+          "plugin_core:construct",
+          "plugin_core:attach"
+        ],
+        "freed": true,
+        "events_after_free": [
+          "plugin_core:detach",
+          "plugin_core:destruct"
+        ]
+      },
+      "trailing_dot": {
+        "loaded": false,
+        "error": 126,
+        "events": []
+      },
+      "missing_name": {
+        "loaded": false,
+        "error": 126,
+        "events": []
+      },
+      "missing_full_path": {
+        "loaded": false,
+        "error": 126,
+        "events": []
+      },
+      "flags_zero_bare_name": {
+        "loaded": true,
+        "file": "plugin.dll",
+        "events": [
+          "plugin_core:construct",
+          "plugin_core:attach",
+          "plugin:construct",
+          "plugin:attach"
+        ],
+        "freed": true,
+        "events_after_free": [
+          "plugin:detach",
+          "plugin:destruct",
+          "plugin_core:detach",
+          "plugin_core:destruct"
+        ]
+      },
+      "altered_search_path": {
+        "loaded": true,
+        "file": "plugin.dll",
+        "events": [
+          "plugin_core:construct",
+          "plugin_core:attach",
+          "plugin:construct",
+          "plugin:attach"
+        ],
+        "freed": true,
+        "events_after_free": [
+          "plugin:detach",
+          "plugin:destruct",
+          "plugin_core:detach",
+          "plugin_core:destruct"
+        ]
+      },
+      "search_application_dir": {
+        "loaded": true,
+        "file": "plugin.dll",
+        "events": [
+          "plugin_core:construct",
+          "plugin_core:attach",
+          "plugin:construct",
+          "plugin:attach"
+        ],
+        "freed": true,
+        "events_after_free": [
+          "plugin:detach",
+          "plugin:destruct",
+          "plugin_core:detach",
+          "plugin_core:destruct"
+        ]
+      },
+      "search_default_dirs": {
+        "loaded": true,
+        "file": "plugin.dll",
+        "events": [
+          "plugin_core:construct",
+          "plugin_core:attach",
+          "plugin:construct",
+          "plugin:attach"
+        ],
+        "freed": true,
+        "events_after_free": [
+          "plugin:detach",
+          "plugin:destruct",
+          "plugin_core:detach",
+          "plugin_core:destruct"
+        ]
+      },
+      "search_system32_only": {
+        "loaded": false,
+        "error": 126,
+        "events": []
+      }
+    },
+    "pin": {
+      "loaded": true,
+      "events_after_load": [
+        "plugin_core:construct",
+        "plugin_core:attach",
+        "plugin:construct",
+        "plugin:attach"
+      ],
+      "pinned": true,
+      "freed": true,
+      "loaded_after_free": true,
+      "events_after_free": []
+    }
+  }
+}

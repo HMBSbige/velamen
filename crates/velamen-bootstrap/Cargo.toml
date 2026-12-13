@@ -1,0 +1,36 @@
+[package]
+name = "velamen-bootstrap"
+description = "The no-CRT outer bootstrap that maps the inner module of a Velamen product before the Windows loader reads its headers."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Exports, panic handler and mem* symbols for the /NODEFAULTLIB cdylib that tests and `xtask`
+# build; the rlib the runtime links must not export them.
+cdylib-nocrt = []
+# The tests' cdylib exports `velamen_bootstrap`, which returns a failure's code, honours the
+# `FLAG_*` bits and calls the function whose address `VELAMEN_TEST_ON_WRITE` holds between the
+# placeholder's write and its load; a product's bootstrap does none of this.
+test-hooks = []
+
+[dev-dependencies]
+velamen-testkit.workspace = true
+windows-sys = { workspace = true, features = [
+    "Wdk_System_Memory",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Threading",
+] }
+
+[lints]
+workspace = true
+
+# The tests compile this module themselves; the target only brings it under fmt and lints.
+[[example]]
+name = "inner"
+path = "tests/fixtures/inner.rs"
+crate-type = ["cdylib"]

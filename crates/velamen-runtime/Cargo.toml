@@ -1,0 +1,61 @@
+[package]
+name = "velamen-runtime"
+description = "The in-process Velamen runtime embedded in products; empty on non-Windows hosts."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+# The cdylib is the image `cargo xtask build` embeds in products.
+crate-type = ["rlib", "cdylib"]
+
+[target.'cfg(windows)'.dependencies]
+velamen-format.workspace = true
+velamen-pe.workspace = true
+velamen-path.workspace = true
+velamen-product.workspace = true
+velamen-status.workspace = true
+velamen-vfs.workspace = true
+windows-sys = { workspace = true, features = [
+    "Wdk_Foundation",
+    "Wdk_Storage_FileSystem",
+    "Wdk_System_Memory",
+    "Wdk_System_SystemServices",
+    "Wdk_System_Threading",
+    "Win32_Globalization",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_IO",
+    "Win32_System_Ioctl",
+    "Win32_System_Kernel",
+    "Win32_System_Memory",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Registry",
+    "Win32_System_SystemInformation",
+    "Win32_System_SystemServices",
+    "Win32_System_Threading",
+    "Win32_System_WindowsProgramming",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[target.'cfg(all(windows, target_arch = "x86_64"))'.dependencies]
+velamen-bootstrap.workspace = true
+velamen-modules.workspace = true
+
+[target.'cfg(windows)'.dev-dependencies]
+velamen-pack.workspace = true
+velamen-testkit.workspace = true
+# Added to the features above.
+windows-sys = { workspace = true, features = [
+    "Wdk_System_IO",
+    "Win32_Security_Authorization",
+    "Win32_System_ApplicationInstallationAndServicing",
+    "Win32_System_Environment",
+    "Win32_System_ProcessStatus",
+] }
+
+[lints]
+workspace = true
+

@@ -1,0 +1,10 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Velamen.Samples.AvaloniaProbe"
+        x:Class="Velamen.Samples.AvaloniaProbe.MainWindow"
+        Title="Velamen Avalonia probe" Width="480" Height="240">
+    <StackPanel Margin="16" Spacing="8">
+        <TextBlock FontSize="20" Text="Velamen Avalonia probe：首帧渲染" />
+        <local:FrameProbe Height="120" />
+    </StackPanel>
+</Window>

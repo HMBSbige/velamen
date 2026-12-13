@@ -1,0 +1,12 @@
+#pragma code_page(65001)
+#include "plugin_resource.h"
+
+STRINGTABLE
+BEGIN
+    IDS_GREETING "Velamen 测试插件"
+END
+
+IDR_BLOB RCDATA
+BEGIN
+    "velamen-plugin-resource"
+END

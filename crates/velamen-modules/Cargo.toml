@@ -1,0 +1,18 @@
+[package]
+name = "velamen-modules"
+description = "Package module rules shared by the packer and the runtime: dependency graph, load request resolution, flag checks and module bookkeeping."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+velamen-path.workspace = true
+velamen-pe.workspace = true
+velamen-status.workspace = true
+
+[dev-dependencies]
+velamen-testkit.workspace = true
+
+[lints]
+workspace = true

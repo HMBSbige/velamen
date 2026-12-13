@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main, renovate/**]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      # This action sets CARGO_BUILD_WARNINGS=deny, so rustc, clippy and rustdoc warnings fail.
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
+        with:
+          components: clippy, rustfmt
+          target: ${{ runner.os == 'Windows' && 'aarch64-pc-windows-msvc' || '' }}
+      - run: cargo run --locked --package xtask -- check --locked
+      - if: runner.os == 'Windows'
+        run: cargo run --locked --package xtask -- build --release --locked
