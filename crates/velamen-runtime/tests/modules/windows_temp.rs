@@ -4,6 +4,7 @@
 //! create directories by default, as its temporary directory instead.
 
 use std::ffi::OsString;
+use std::fs;
 use std::os::windows::ffi::OsStringExt;
 use std::path::PathBuf;
 
@@ -80,9 +81,11 @@ pub(crate) fn run() {
     let mut hooks = RuntimeHooks::install(service).expect("installing the hooks failed");
     let probe = load(&wide_z(scratch.path("probe.dll").to_str().unwrap()));
     let module = Module::by_name("probe.dll").expect("the probe is loaded");
-    let loaded = loaded_path(&module);
+    // The placeholder is under the temporary directory's short path where the volume keeps one.
+    let loaded = fs::canonicalize(loaded_path(&module)).unwrap();
+    let temp_long = fs::canonicalize(&*temp).unwrap();
     assert!(
-        loaded.starts_with(&*temp),
+        loaded.starts_with(&temp_long),
         "the placeholder {} is not in {}",
         loaded.display(),
         temp.display()

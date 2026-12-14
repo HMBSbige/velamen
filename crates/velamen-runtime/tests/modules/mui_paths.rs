@@ -244,6 +244,17 @@ impl Tree {
     }
 }
 
+/// `languages` without the repeats: the first UI language may be any of the others.
+fn distinct<'a>(languages: &[&'a str]) -> Vec<&'a str> {
+    let mut distinct = Vec::new();
+    for &language in languages {
+        if !distinct.contains(&language) {
+            distinct.push(language);
+        }
+    }
+    distinct
+}
+
 fn trees(first: &str) -> Vec<Tree> {
     let mut trees: Vec<Tree> = deployments(first)
         .into_iter()
@@ -279,7 +290,7 @@ fn trees(first: &str) -> Vec<Tree> {
             .with(&format!("{first}/main.dll.mui"), valid_satellite(first)),
     );
     let mut data = Tree::of("data", "data.txt").with("data.txt", b"data".to_vec());
-    for language in [first, "en", "de-DE", "en-US"] {
+    for language in distinct(&[first, "en", "de-DE", "en-US"]) {
         data = data
             .with(&format!("{language}/data.txt"), b"localized".to_vec())
             .with(&format!("{language}/data.txt.mui"), b"localized".to_vec());
@@ -287,7 +298,7 @@ fn trees(first: &str) -> Vec<Tree> {
     trees.push(data);
     let mut localized =
         Tree::of("localized", "main.dll").with("main.dll", main_file(Some(&neutral())));
-    for language in [first, "en", "de-DE"] {
+    for language in distinct(&[first, "en", "de-DE"]) {
         localized = localized.with(&format!("{language}/main.dll"), b"localized".to_vec());
     }
     trees.push(localized);
