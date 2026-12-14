@@ -2,6 +2,7 @@
 //! directory version.
 
 use std::fs;
+use std::os::windows::ffi::OsStrExt;
 use std::path::Path;
 use std::process::Command;
 use std::time::{Duration, Instant};
@@ -9,6 +10,7 @@ use std::time::{Duration, Instant};
 use serde_json::{Value, json};
 use velamen_pack::Inspection;
 use velamen_pack::dotnet::AppModel;
+use velamen_pack::dotnet::bundle::{Bundle, BundleFileType};
 use velamen_testkit::Scratch;
 
 use super::{AVALONIA_EXE, NATIVE_LIBRARIES, Packed, pack_in, required_samples};
@@ -96,6 +98,8 @@ fn layout_of_an_ordinary_publish_runs_like_the_directory() {
 
 /// The *stock .NET host* extracts its original bundle. These checks do not establish
 /// that Velamen loads package modules or that there were no other filesystem writes.
+/// The original runs from a copy of its publish directory placed as the product is, so that
+/// both run from directories spelled alike and extract to equally long paths.
 #[test]
 #[ignore = "runs the built self-extracting Windows x64 Avalonia samples"]
 fn self_extracting_layout_preserves_cold_and_warm_behavior() {
@@ -106,26 +110,33 @@ fn self_extracting_layout_preserves_cold_and_warm_behavior() {
             ("singlefile-scd-extract-all", true),
         ] {
             let dir = avalonia.join(tfm).join(form);
-            let (scratch, packed, inspection) = pack_sample(form, &dir, AVALONIA_EXE);
-            let id = inspection.dotnet.unwrap().bundle.unwrap().bundle_id;
-            let original = dir.join(AVALONIA_EXE);
-            copy_sidecars(&dir, packed.out.parent().unwrap(), &original);
+            let entry = dir.join(AVALONIA_EXE);
+            // Short names leave room below the limits `assert_extraction_fits` checks.
+            let scratch = Scratch::new("extract");
+            let (packed, inspection) = pack_in(&scratch, "pack", &dir, AVALONIA_EXE);
+            let bundle = inspection.dotnet.unwrap().bundle.unwrap();
+            copy_sidecars(&dir, packed.out.parent().unwrap(), &entry);
+            let copy = scratch.dir(r"copy\dist");
+            copy_sidecars(&dir, &copy, &entry);
+            let original = copy.join(AVALONIA_EXE);
+            fs::copy(&entry, &original).unwrap();
             let mut reference = None;
-            let original_cache = scratch.path("original-cache");
-            for (kind, exe, base) in [
-                ("original", &original, original_cache.as_path()),
-                ("layout", &packed.out, Path::new("extract-cache")),
-            ] {
-                let cache = exe.parent().unwrap().join(base);
+            for (kind, exe) in [("original", &original), ("layout", &packed.out)] {
+                let cache = exe.parent().unwrap().join(CACHE);
                 assert!(!cache.exists());
+                assert_extraction_fits(&cache, &bundle);
                 for state in ["cold", "warm"] {
                     let label = format!("{kind}-{state}");
-                    let report = run(exe, &scratch.path(format!("{label}.json")), base);
+                    let report = run(
+                        exe,
+                        &scratch.path(format!("{label}.json")),
+                        Path::new(CACHE),
+                    );
                     assert!(
                         report.get("error").is_none(),
                         "{tfm}/{form}/{label}: {report}"
                     );
-                    check_extraction(&report, &cache, &id, all);
+                    check_extraction(&report, &cache, &bundle.bundle_id, all);
                     if let Some(reference) = &reference {
                         assert_eq!(&report, reference, "{tfm}/{form}/{label}");
                     } else {
@@ -134,6 +145,43 @@ fn self_extracting_layout_preserves_cold_and_warm_behavior() {
                 }
             }
         }
+    }
+}
+
+/// `DOTNET_BUNDLE_EXTRACT_BASE_DIR`, which the host resolves against the current directory.
+const CACHE: &str = "extract-cache";
+
+/// Fails unless the paths the stock host extracts `bundle` to below `cache` stay within what
+/// a process that is not long-path aware, as the samples' is, can use (measured on build
+/// 26300): the host writes each file below `<cache>\AvaloniaProbe\<process ID in hex>` and
+/// exits with 0x800080a0 at a path of `MAX_PATH` units or more, and Windows loads a DLL with
+/// a manifest, as `libHarfBuzzSharp.dll` has, from a path of at most 250 units; beyond, .NET
+/// loads a DLL of that name from the search path, or names it with a `\\?\` prefix. The
+/// original fails alike, so a failure here comes from a long temporary directory.
+fn assert_extraction_fits(cache: &Path, bundle: &Bundle) {
+    const MAX_PATH: usize = 260;
+    let units = |path: &Path| path.as_os_str().encode_wide().count();
+    let app = cache.join("AvaloniaProbe");
+    // A process ID has at most 8 hex digits.
+    let working = units(&app) + 1 + 8;
+    let extracted = units(&app.join(&bundle.bundle_id));
+    for entry in &bundle.entries {
+        if !bundle.needs_extraction(entry) {
+            continue;
+        }
+        let name = 1 + entry.path.encode_utf16().count();
+        let (length, limit) = if entry.file_type == BundleFileType::NativeBinary {
+            (extracted + name, 250)
+        } else {
+            (working + name, MAX_PATH - 1)
+        };
+        assert!(
+            length <= limit,
+            "{}: extracting {} may take {length} units, more than the {limit} the .NET host or \
+             Windows handles here; run with a shorter TEMP",
+            cache.display(),
+            entry.path
+        );
     }
 }
 
@@ -157,8 +205,11 @@ fn check_extraction(report: &Value, cache: &Path, id: &str, all: bool) {
         }
         assert_eq!(lib["loaded"], true, "{name}");
         let location = &lib["location"];
-        assert_eq!(location["relative_to"], "extraction_directory", "{name}");
-        assert_eq!(location["bundle_id"], id, "{name}");
+        assert_eq!(
+            location["relative_to"], "extraction_directory",
+            "{name}: {location}"
+        );
+        assert_eq!(location["bundle_id"], id, "{name}: {location}");
         assert!(
             location["path"]
                 .as_str()
