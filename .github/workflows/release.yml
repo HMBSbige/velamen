@@ -1,0 +1,19 @@
+name: Release
+
+on:
+  push:
+    tags: [v*]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
+      - run: cargo run --locked --package xtask -- build --release --locked
+      - run: gh release create $env:GITHUB_REF_NAME target/release/velamen.exe --verify-tag --notes ""
+        env:
+          GH_TOKEN: ${{ github.token }}
