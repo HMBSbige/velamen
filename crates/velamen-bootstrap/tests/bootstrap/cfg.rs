@@ -2,6 +2,7 @@ use std::path::Path;
 use std::process::{Command, Output};
 
 use velamen_bootstrap::{BootstrapError, FLAG_FORCE_REBASE, FLAG_TEST_CFG_FAILURE};
+use velamen_testkit::Scratch;
 
 use crate::common;
 
@@ -35,11 +36,16 @@ fn a_cfg_process_relocates_the_cpp_inner() {
     run_host(host, inner, &artifacts.bootstrap, FLAG_FORCE_REBASE);
 }
 
+/// The host's temporary directory goes once it has exited, with the placeholder directory of
+/// the module it loaded.
 fn host_output(host: &Path, inner: &Path, bootstrap: &Path, flags: u32) -> Output {
+    let temp = Scratch::new("cfg-host-temp");
     Command::new(host)
         .arg(inner)
         .arg(bootstrap)
         .arg(flags.to_string())
+        .env("TEMP", &*temp)
+        .env("TMP", &*temp)
         .output()
         .expect("the CFG host must start")
 }

@@ -9,7 +9,7 @@ use std::process::Command;
 use velamen_pe::{DirectoryIndex, PeFile, SectionCharacteristics, SectionHeader};
 use velamen_testkit::Scratch;
 
-use crate::common::{build, pack_with_runtime};
+use crate::common::{build, command_in, pack_with_runtime};
 
 /// An entry without a CRT whose TLS directory points at slot `FIRST` of `CALLBACKS`, in the file
 /// data of a section of its own: `first` and `third` with `--cfg array="two"`, `third` after an
@@ -517,7 +517,7 @@ fn package_modules_edit_the_tls_callback_array_before_the_loader_reads_it() {
             .chain(moved)
             .chain([locked, guarded]);
         for (edit, row) in rows.enumerate() {
-            let on_disk = Printed::by(&entry, edit);
+            let on_disk = Printed::by(&scratch, &entry, edit);
             assert_eq!(
                 on_disk.stdout.split(|&byte| byte == b'\n').next(),
                 Some(row.as_bytes()),
@@ -528,7 +528,7 @@ fn package_modules_edit_the_tls_callback_array_before_the_loader_reads_it() {
                 stderr: Vec::new(),
             });
             assert_eq!(
-                Printed::by(&product, edit),
+                Printed::by(&scratch, &product, edit),
                 expected,
                 "{array}, edit {edit} packaged"
             );
@@ -629,7 +629,7 @@ fn tls_callbacks_in_an_execute_only_section_run_once_the_runtime_has_started() {
         );
         let product = pack_with_runtime(&dir, &entry, &files);
         for exe in [&entry, &product] {
-            let output = Command::new(exe).output().unwrap();
+            let output = command_in(&scratch, exe).output().unwrap();
             assert_eq!(output.status.code(), Some(0), "{label}: {output:?}");
         }
     }
@@ -832,8 +832,8 @@ struct Printed {
 }
 
 impl Printed {
-    fn by(exe: &Path, edit: usize) -> Self {
-        let output = Command::new(exe)
+    fn by(scratch: &Scratch, exe: &Path, edit: usize) -> Self {
+        let output = command_in(scratch, exe)
             .env("VELAMEN_TEST_TLS_EDIT", edit.to_string())
             .current_dir(exe.parent().unwrap())
             .output()

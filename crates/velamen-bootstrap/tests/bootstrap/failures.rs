@@ -2,6 +2,8 @@ use velamen_bootstrap::{BootstrapError, FLAG_TEST_FIXED_RETURN, FLAG_TEST_SHORT_
 
 use crate::common;
 
+pub(crate) const UNKNOWN_MAIN: &str = "failures_unknown_main";
+
 #[test]
 fn a_malformed_inner_image_is_rejected_before_loading() {
     let artifacts = common::test_artifacts();
@@ -23,10 +25,15 @@ fn a_short_view_is_reported_as_a_fill_failure() {
 
 #[test]
 fn a_main_image_the_loader_does_not_know_is_accepted() {
-    let artifacts = common::test_artifacts();
+    common::run_in_child(UNKNOWN_MAIN);
+}
+
+pub(crate) fn unknown_main_child() {
+    let (function, inner) = common::child_artifacts();
     let main = common::fake_main_image();
-    let outcome = common::call_with_main(
-        &artifacts.rust_inner,
+    let outcome = common::invoke(
+        function,
+        &inner,
         "inner_rust.dll",
         FLAG_TEST_FIXED_RETURN,
         main.as_ptr().addr(),

@@ -3,10 +3,25 @@ use velamen_testkit::samples;
 
 use crate::common;
 
+pub(crate) const LOADS: &str = "basic_loads";
+pub(crate) const RELOCATES: &str = "basic_relocates";
+pub(crate) const LONG_PATH: &str = "basic_long_path";
+pub(crate) const RETURNS: &str = "basic_returns";
+
 #[test]
 fn the_rust_inner_passes_every_loader_check() {
-    let artifacts = common::test_artifacts();
-    let outcome = common::call(&artifacts.rust_inner, "inner_rust.dll", 0);
+    common::run_in_child(LOADS);
+}
+
+pub(crate) fn loads_child() {
+    let (function, inner) = common::child_artifacts();
+    let outcome = common::invoke(
+        function,
+        &inner,
+        "inner_rust.dll",
+        0,
+        common::main_image_base(),
+    );
     assert_eq!(
         outcome.value, 0,
         "inner self-check bitmask {:#x}; loaded at {:#x}",
@@ -17,9 +32,19 @@ fn the_rust_inner_passes_every_loader_check() {
 
 #[test]
 fn the_inner_is_relocated_when_its_preferred_base_is_not_used() {
-    let artifacts = common::test_artifacts();
-    let preferred = image_base(&artifacts.rust_inner);
-    let outcome = common::call(&artifacts.rust_inner, "inner_rust.dll", FLAG_FORCE_REBASE);
+    common::run_in_child(RELOCATES);
+}
+
+pub(crate) fn relocates_child() {
+    let (function, inner) = common::child_artifacts();
+    let preferred = image_base(&inner);
+    let outcome = common::invoke(
+        function,
+        &inner,
+        "inner_rust.dll",
+        FLAG_FORCE_REBASE,
+        common::main_image_base(),
+    );
     assert_eq!(
         outcome.value, 0,
         "inner self-check bitmask {:#x}; loaded at {:#x}, preferred {preferred:#x}",
@@ -34,9 +59,13 @@ fn the_inner_is_relocated_when_its_preferred_base_is_not_used() {
 
 #[test]
 fn a_placeholder_path_over_max_path_loads() {
-    let artifacts = common::test_artifacts();
+    common::run_in_child(LONG_PATH);
+}
+
+pub(crate) fn long_path_child() {
+    let (function, inner) = common::child_artifacts();
     let logical = format!("{}\\{}\\file.dll", "a".repeat(200), "b".repeat(200));
-    let outcome = common::call(&artifacts.rust_inner, &logical, 0);
+    let outcome = common::invoke(function, &inner, &logical, 0, common::main_image_base());
     assert_eq!(
         outcome.value, 0,
         "inner self-check bitmask {:#x} (win32 {})",
@@ -68,8 +97,18 @@ fn image_base(bytes: &[u8]) -> u64 {
 
 #[test]
 fn the_inner_return_value_is_forwarded() {
-    let artifacts = common::test_artifacts();
-    let outcome = common::call(&artifacts.rust_inner, "return.dll", FLAG_TEST_FIXED_RETURN);
+    common::run_in_child(RETURNS);
+}
+
+pub(crate) fn returns_child() {
+    let (function, inner) = common::child_artifacts();
+    let outcome = common::invoke(
+        function,
+        &inner,
+        "return.dll",
+        FLAG_TEST_FIXED_RETURN,
+        common::main_image_base(),
+    );
     assert_eq!(
         outcome.value, 0x5A5A_1234,
         "the bootstrap must return the inner module's value unchanged"

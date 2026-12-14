@@ -1003,6 +1003,8 @@ pub extern "system" fn Leaf() -> i32 {{
         });
         let semicolon_temp = scratch.join("tmp;part");
         fs::create_dir(&semicolon_temp).expect("creating a temporary directory");
+        // A child leaves the placeholder directories of the modules it loaded.
+        let temp = scratch.dir("temp");
         let failed: Vec<_> = LINK_CASES
             .into_iter()
             .filter_map(|(case, _)| {
@@ -1016,6 +1018,8 @@ pub extern "system" fn Leaf() -> i32 {{
                     ])
                     .env(LINK_CASE, case)
                     .env(LINK_FIXTURES, &*scratch)
+                    .env("TEMP", &temp)
+                    .env("TMP", &temp)
                     .env_remove(ATTACHED)
                     .env_remove(T_ATTACHED)
                     .env_remove(SLOT_AT_ATTACH)

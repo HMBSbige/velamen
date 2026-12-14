@@ -6,7 +6,7 @@ use std::fs;
 use velamen_testkit::Scratch;
 use windows_sys::Win32::Foundation::ERROR_BAD_EXE_FORMAT;
 
-use crate::common::{build, pack_with_runtime};
+use crate::common::{build, command_in, pack_with_runtime};
 
 const APP: &str = r#"
 use std::ffi::OsString;
@@ -63,7 +63,7 @@ fn a_module_put_beside_the_runtime_dll_fails_to_load() {
     // A package module, which has the runtime install its loader hooks.
     fs::copy(&module, disk.join("plugin.dll")).unwrap();
     let product = pack_with_runtime(&scratch, &entry, &["plugin.dll"]);
-    let output = std::process::Command::new(&product)
+    let output = command_in(&scratch, &product)
         .arg(&module)
         .output()
         .unwrap();

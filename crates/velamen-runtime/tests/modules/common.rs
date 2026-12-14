@@ -3,6 +3,7 @@ use std::ffi::{OsString, c_void};
 use std::fs;
 use std::os::windows::ffi::OsStringExt;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 use std::{ptr, thread};
 
 use velamen_pack::{PackMode, pack};
@@ -193,6 +194,15 @@ pub(crate) fn pack_with_runtime(directory: &Path, entry: &Path, files: &[&str]) 
     let runtime = runtime_image();
     pack(&manifest, &product, &PackMode::RuntimeFile(&runtime), None).unwrap();
     product
+}
+
+/// A command that runs `exe` with a temporary directory in `scratch`: a product's runtime leaves
+/// the placeholder directories of the modules it loaded there.
+pub(crate) fn command_in(scratch: &Scratch, exe: &Path) -> Command {
+    let temp = scratch.dir("temp");
+    let mut command = Command::new(exe);
+    command.env("TEMP", &temp).env("TMP", &temp);
+    command
 }
 
 pub(crate) fn marked_lines(child: Child, mark: &str) -> Vec<String> {

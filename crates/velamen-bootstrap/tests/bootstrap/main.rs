@@ -30,6 +30,11 @@ fn child() {
         foreign::CASE => foreign::run_in_child(),
         views::UNTOUCHED => views::untouched_child(),
         views::LAST_ERROR => views::last_error_child(),
+        basic::LOADS => basic::loads_child(),
+        basic::RELOCATES => basic::relocates_child(),
+        basic::LONG_PATH => basic::long_path_child(),
+        basic::RETURNS => basic::returns_child(),
+        failures::UNKNOWN_MAIN => failures::unknown_main_child(),
         other => panic!("no child case {other}"),
     }
 }

@@ -78,6 +78,8 @@ fn running(pid: u32) -> bool {
 mod tests {
     use std::process::{Command, Stdio};
 
+    use velamen_testkit::Scratch;
+
     use super::*;
 
     #[test]
@@ -94,9 +96,7 @@ mod tests {
 
     #[test]
     fn a_dead_owner_is_swept_and_a_live_one_is_kept() {
-        let scratch = std::env::temp_dir().join(format!("velamen-sweep-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&scratch);
-        fs::create_dir_all(&scratch).unwrap();
+        let scratch = Scratch::new("sweep");
         // Windows never hands out this id, so OpenProcess reports it as invalid.
         let dead = scratch.join(format!("velamen-{}-00000000000000ab", u32::MAX - 3));
         fs::create_dir_all(dead.join("nested")).unwrap();
@@ -109,17 +109,13 @@ mod tests {
 
         assert!(!dead.exists(), "a dead process's directory is removed");
         assert!(own.exists(), "the running process's directory stays");
-        let _ = fs::remove_dir_all(&scratch);
     }
 
     /// A process that exited, here with the code of a running one, can be opened while its
     /// parent holds its handle, as `Child` does.
     #[test]
     fn an_owner_that_exited_is_swept_while_its_handle_is_open() {
-        let scratch =
-            std::env::temp_dir().join(format!("velamen-sweep-exited-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&scratch);
-        fs::create_dir_all(&scratch).unwrap();
+        let scratch = Scratch::new("sweep-exited");
         let mut exited = Command::new("cmd")
             .args(["/c", "exit 259"])
             .spawn()
@@ -143,6 +139,5 @@ mod tests {
         live.wait().unwrap();
         assert!(!gone.exists(), "the exited process's directory is removed");
         assert!(kept_exists, "the running process's directory stays");
-        let _ = fs::remove_dir_all(&scratch);
     }
 }

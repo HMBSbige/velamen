@@ -53,14 +53,12 @@ pub(crate) struct Outcome {
     pub(crate) last_error: u32,
 }
 
+/// Calls the bootstrap in this process, for a call that leaves no module loaded: a loaded
+/// module keeps its placeholder directory, which a case in a child leaves to the parent.
 pub(crate) fn call(inner: &[u8], logical: &str, flags: u32) -> Outcome {
-    call_with_main(inner, logical, flags, main_image_base())
-}
-
-pub(crate) fn call_with_main(inner: &[u8], logical: &str, flags: u32, main_base: usize) -> Outcome {
     let _guard = lock();
     let function = bootstrap().expect("the bootstrap DLL must load");
-    invoke(function, inner, logical, flags, main_base)
+    invoke(function, inner, logical, flags, main_image_base())
 }
 
 pub(crate) fn invoke(
@@ -124,18 +122,31 @@ pub(crate) fn load_bootstrap(path: &Path) -> Result<BootstrapFn, String> {
     Ok(unsafe { transmute::<unsafe extern "system" fn() -> isize, BootstrapFn>(address) })
 }
 
-/// `child` with `temp` as its temporary directory and the paths of the test artifacts, which it
-/// reads rather than builds: this process has the bootstrap loaded and its files in use.
+/// `child` with `temp` as its temporary directory and the paths of the test artifacts.
 pub(crate) fn with_artifacts(child: Child, temp: &Path) -> Child {
-    let artifacts = test_artifacts();
-    child
+    with_artifact_paths(child)
         .env("TMP", temp)
         .env("TEMP", temp)
+}
+
+/// `child` with the paths of the test artifacts, which it reads rather than builds: this
+/// process has the bootstrap loaded and its files in use.
+fn with_artifact_paths(child: Child) -> Child {
+    let artifacts = test_artifacts();
+    child
         .env(BOOTSTRAP_PATH, &artifacts.bootstrap)
         .env(INNER_PATH, &artifacts.rust_inner_path)
 }
 
-/// In a child started [`with_artifacts`]: the bootstrap's entry and the Rust inner module.
+/// Runs `case` in a child with the paths of the test artifacts, for a case that loads an inner
+/// module: its placeholder directory stays while the module is loaded, and goes with the
+/// child's temporary directory.
+pub(crate) fn run_in_child(case: &str) {
+    with_artifact_paths(Child::new(case)).run();
+}
+
+/// In a child started [`with_artifacts`] or [`run_in_child`]: the bootstrap's entry and the
+/// Rust inner module.
 pub(crate) fn child_artifacts() -> (BootstrapFn, Vec<u8>) {
     let function = load_bootstrap(Path::new(&env::var_os(BOOTSTRAP_PATH).unwrap())).unwrap();
     let inner = fs::read(env::var_os(INNER_PATH).unwrap()).unwrap();
