@@ -118,6 +118,9 @@ impl Probes {
     }
 }
 
+#[cfg(target_arch = "x86_64")]
+const EN_US: u16 = 0x0409;
+
 /// The satellites [`every`] takes, each with its language.
 #[cfg(target_arch = "x86_64")]
 pub(crate) struct Every<'s> {
@@ -143,7 +146,9 @@ pub(crate) fn every<'s>(
         satellites: Vec::new(),
         refused: false,
     };
-    // Only a satellite of an installed language refused counts.
+    // Only a satellite of an installed language refused counts, and not one of en-US (measured
+    // with zh-CN and en-US installed, whichever the UI language, and on Windows Server 2025 with
+    // en-US alone).
     let mut take = |name: &[u16], installed: bool| {
         let Some(id) = language_id(name) else {
             return;
@@ -153,7 +158,9 @@ pub(crate) fn every<'s>(
         }
         match exact(service, path, neutral, name, language) {
             Ok(satellite) => every.satellites.push((id, satellite)),
-            Err(refusal) => every.refused |= installed && refusal == Refusal::Rejected,
+            Err(refusal) => {
+                every.refused |= installed && id != EN_US && refusal == Refusal::Rejected;
+            }
         }
     };
     for name in installed.iter() {

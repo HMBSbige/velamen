@@ -183,6 +183,11 @@ pub(crate) fn deployments(first: &str) -> Vec<Deployment> {
         Deployment::new("checksum", main_file(Some(&neutral())))
             .with(first, satellite(&wrong_checksum, first))
             .with_valid(FALLBACK_LANGUAGE),
+        // Windows refuses this satellite as it refuses the one above, but an enumeration that
+        // then lists nothing fails differently, whatever the first UI language is.
+        Deployment::new("checksum-en-US", main_file(Some(&neutral())))
+            .with("en-US", satellite(&wrong_checksum, "en-US"))
+            .with_valid(FALLBACK_LANGUAGE),
         Deployment::new("rejected", main_file(Some(&rejected))).with_valid(first),
         Deployment::new("version-unlisted", main_file(Some(&version_unlisted))).with_valid(first),
         Deployment::new("plain", main_file(None)),
