@@ -78,6 +78,24 @@ impl Twins {
         self.compare_prepared(|_| (), |root, ()| case(root));
     }
 
+    /// [`Self::compare`] without the answers `of_the_system` names by their label and what the
+    /// disk answered: those Windows gives by the system the test runs on, not by the entry.
+    pub(crate) fn compare_but(
+        &self,
+        case: impl Fn(&Path) -> Answers,
+        of_the_system: impl Fn(&str, &str) -> bool,
+    ) {
+        let on_disk = case(&self.disk);
+        let packaged = self.hooked(|| case(&self.packaged));
+        assert_eq!(on_disk.len(), packaged.len());
+        let (on_disk, packaged): (Answers, Answers) = on_disk
+            .into_iter()
+            .zip(packaged)
+            .filter(|((label, disk), _)| !of_the_system(label, disk))
+            .unzip();
+        assert_alike(&on_disk, &packaged);
+    }
+
     /// [`Self::compare`] with what `prepare` makes of each deployment before the hooks are
     /// installed, such as handles the process opened earlier.
     pub(crate) fn compare_prepared<T>(

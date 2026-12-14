@@ -244,6 +244,16 @@ fn controls_on(root: &Path) -> Answers {
     answers
 }
 
+/// The package answers an offload read as NTFS does on storage that takes offloads. On storage
+/// that takes none the disk answers that the request is not supported or, of a directory or
+/// through the device entry, that a parameter is invalid (seen on GitHub's Windows Server 2025
+/// runner); those answers are the storage's and are not compared.
 pub(crate) fn like_disk() {
-    Twins::new(&items()).compare(controls_on);
+    let offload_read = format!("{FSCTL_OFFLOAD_READ:#x}");
+    Twins::new(&items()).compare_but(controls_on, |label, on_disk| {
+        label.ends_with(&offload_read)
+            && ["0xC00000BB", "0xC000000D"]
+                .iter()
+                .any(|status| on_disk.starts_with(status))
+    });
 }

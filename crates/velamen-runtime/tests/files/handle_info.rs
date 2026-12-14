@@ -438,7 +438,14 @@ fn settings(handle: HANDLE, answers: &mut Answers, label: &str) {
                 class,
             )
         };
-        format!("{:#010X} {:?}", status.cast_unsigned(), written(&block))
+        // Whether Windows writes the status block of a refused change of case sensitivity
+        // depends on the system: build 26300 writes it, GitHub's Windows Server 2025 runner
+        // does not.
+        if class == 71 {
+            format!("{:#010X}", status.cast_unsigned())
+        } else {
+            format!("{:#010X} {:?}", status.cast_unsigned(), written(&block))
+        }
     };
     for class in [
         1, 4, 10, 11, 13, 14, 16, 19, 20, 23, 27, 29, 31, 32, 33, 35, 36, 39, 40, 43, 44, 56, 57,
