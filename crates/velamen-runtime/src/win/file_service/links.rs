@@ -95,7 +95,7 @@ impl FileService {
             base: &disk_root,
             name: &path,
         };
-        match self.publish(opened, &request, lease.object().root(), disk_path) {
+        match self.publish(opened, &request, self.long_root_name(), disk_path) {
             Outcome::Done(Open::Handle(handle)) => Outcome::Done(ById::Package(handle)),
             Outcome::Done(Open::Merged(_)) | Outcome::PassThrough => {
                 Outcome::Fail(NtStatus::NOT_SUPPORTED)

@@ -13,7 +13,8 @@ use velamen_testkit::{last_error, wide_z};
 use velamen_vfs::{access, flags, options};
 use windows_sys::Wdk::Foundation::OBJECT_ATTRIBUTES;
 use windows_sys::Wdk::Storage::FileSystem::{
-    FILE_OPEN, FileHardLinkInformation, FileNameInformation, NtCreateFile, NtQueryInformationFile,
+    FILE_OPEN, FileHardLinkInformation, FileNameInformation, FileNormalizedNameInformation,
+    NtCreateFile, NtQueryInformationFile,
 };
 use windows_sys::Win32::Foundation::{
     HANDLE, INVALID_HANDLE_VALUE, OBJ_CASE_INSENSITIVE, UNICODE_STRING,
@@ -116,9 +117,9 @@ fn open_by_id(root: HANDLE, id: &[u8]) -> Result<HANDLE, i32> {
     if code < 0 { Err(code) } else { Ok(handle) }
 }
 
-/// The name `FileNameInformation` reports for `handle`, from the volume's root.
-fn volume_name(handle: HANDLE) -> String {
-    let (code, _, bytes) = query(handle, FileNameInformation, 4096);
+/// The name `class` reports for `handle`, from the volume's root.
+fn volume_name(handle: HANDLE, class: i32) -> String {
+    let (code, _, bytes) = query(handle, class, 4096);
     assert!(code >= 0, "{}", status(code));
     utf16_at(&bytes, 4, u32_at(&bytes, 0) as usize)
 }
@@ -192,7 +193,7 @@ fn links(handle: HANDLE, root: &str, answers: &mut Answers, label: &str) {
         Ok(opened) => {
             let answer = format!(
                 "{} same index {}",
-                rooted(volume_name(opened), root),
+                rooted(volume_name(opened, FileNameInformation), root),
                 file_index(opened) == parent
             );
             close(opened);
@@ -248,7 +249,9 @@ fn identifiers(handle: HANDLE, answers: &mut Answers, label: &str) {
 fn links_on(root: &Path) -> Answers {
     let mut answers = Answers::new();
     let root_handle = open(&at(root, ""), 0, flags::BACKUP_SEMANTICS);
-    let root_name = volume_name(root_handle);
+    // A link and an object opened by its identifier are named without the 8.3 aliases the
+    // root's path may use, as the temporary directory of some systems does.
+    let root_name = volume_name(root_handle, FileNormalizedNameInformation);
     close(root_handle);
     for entry in ENTRIES {
         let path = at(root, entry);

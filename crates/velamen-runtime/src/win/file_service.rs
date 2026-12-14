@@ -250,6 +250,8 @@ pub struct FileService {
     vfs: &'static Vfs<'static>,
     /// The virtual root in the object manager's namespace.
     root_name: Arc<[u16]>,
+    /// The same without the 8.3 aliases its path may use, queried on first use.
+    long_root_name: OnceLock<Arc<[u16]>>,
     table: HandleTable,
     sections: SectionTable,
     find: FindTable,
@@ -297,6 +299,7 @@ impl FileService {
             reader,
             vfs: view,
             root_name: Arc::from(nt_name(view.root().directory())),
+            long_root_name: OnceLock::new(),
             table: HandleTable::default(),
             sections: SectionTable::default(),
             find: FindTable::default(),
@@ -918,6 +921,26 @@ impl FileService {
             }
             _ => Arc::clone(&self.root_name),
         }
+    }
+
+    /// The virtual root as Windows names an object no path spelled, one opened by its identifier:
+    /// by the long name of each component (measured on build 26300).
+    fn long_root_name(&self) -> &Arc<[u16]> {
+        self.long_root_name.get_or_init(|| {
+            let mut directory = self.vfs.root().directory().to_extended_length();
+            directory.push(0);
+            system_path(|buffer, capacity| {
+                // SAFETY: `directory` is a NUL-terminated path; the buffer is null or holds
+                // `capacity` units.
+                sys::scoped(|| unsafe { GetLongPathNameW(directory.as_ptr(), buffer, capacity) })
+            })
+            .ok()
+            .and_then(|long| full_path(&long, &WindowsDirectories::new()).ok())
+            .map_or_else(
+                || Arc::clone(&self.root_name),
+                |long| Arc::from(nt_name(&long)),
+            )
+        })
     }
 
     /// Runs `query` on the virtual root, opened with `rights`: a package entry lives on the
