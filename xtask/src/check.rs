@@ -38,7 +38,7 @@ pub(crate) fn run_all(root: &Path, locked: bool) -> Result<()> {
         ])
         .args(["--", "-D", "warnings"]))?;
     }
-    run(&mut cargo(&["test", "--workspace"]))?;
+    run(&mut cargo(&["test", "--workspace", "--no-fail-fast"]))?;
     run(cargo(&[
         "doc",
         "--workspace",
